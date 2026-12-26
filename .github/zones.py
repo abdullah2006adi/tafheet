@@ -16,7 +16,7 @@ async def main():
     todo = []
     for mid in ONLINE:
         if mid not in idx: continue
-        try: u = json.loads((ROOT / f'maps/zones2-{mid}.json').read_text(encoding='utf-8'))['u']
+        try: u = json.loads((ROOT / f'maps/zones3-{mid}.json').read_text(encoding='utf-8'))['u']
         except Exception: u = None
         if u != idx[mid]['updated']: todo.append(mid)
     if not todo: print('zones are up to date'); return
@@ -36,7 +36,7 @@ async def main():
             u = await p.evaluate("(async id=>{const m=await (await fetch('maps/'+id+'.json')).json();await __t.kmGo(__t.KMap.fromSite(m));__t.pauseGame();return m.updated})", mid)
             L = await p.evaluate("()=>__t.zonesMake()")
             if u != idx[mid]['updated'] or len(L) < 10: sys.exit(f'bad zones for {mid}: {len(L)} zones')
-            (ROOT / f'maps/zones2-{mid}.json').write_text(json.dumps({'u': u, 'f': 2, 'L': L}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
+            (ROOT / f'maps/zones3-{mid}.json').write_text(json.dumps({'u': u, 'f': 3, 'L': L}, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
             print('zones written for', mid, len(L))
         await b.close()
 asyncio.run(main())

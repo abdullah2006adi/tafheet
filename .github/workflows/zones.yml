@@ -5,7 +5,7 @@ on:
     branches: [main]
     paths:
       - 'maps/**'
-      - '!maps/zones2-*'
+      - '!maps/zones*'
   workflow_dispatch:
 permissions:
   contents: write
