@@ -1,0 +1,36 @@
+# بعد كل نشر للخرائط: يُعمل ملف أماكن الأسئلة وحده (البند 48)، أياً كان الناشر
+name: zones
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'maps/**'
+      - '!maps/zones2-*'
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency:
+  group: zones
+  cancel-in-progress: false
+jobs:
+  zones:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install playwright
+      - run: python3 .github/zones.py
+      - name: commit
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add maps
+          if ! git diff --cached --quiet; then
+            git commit -m "ملف أماكن الأسئلة بعد نشر الخريطة"
+            git pull --rebase
+            git push
+            gh api -X POST "repos/${{ github.repository }}/pages/builds" || true
+          fi
