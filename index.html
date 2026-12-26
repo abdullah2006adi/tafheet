@@ -293,7 +293,7 @@ html{background:#0b1220}
   if(P&&!P.roundRect)P.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(typeof r==='number'?r:(r&&r[0])||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
   function at(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return n<0||n>=this.length?undefined:this[n]}
   [Array,String,window.Int8Array,window.Uint8Array,window.Uint8ClampedArray,window.Int16Array,window.Uint16Array,window.Int32Array,window.Uint32Array,window.Float32Array,window.Float64Array].forEach(function(C){if(C&&!C.prototype.at)Object.defineProperty(C.prototype,'at',{value:at,writable:true,configurable:true})})})();
-window.__ver='90';
+window.__ver='91';
 /* loading diagnostics: whatever stops the game from starting is written on the start card instead of leaving "loading…" forever */
 (function(){var t0=Date.now();function say(m){var e=document.getElementById('loadmsg');if(e&&document.getElementById('startBtns').style.display==='none'){if(window.Prog)Prog.hide();e.style.display='block';e.style.fontSize='15px';e.style.lineHeight='1.7';e.innerHTML=m}}
   window.__loadSay=say;
@@ -342,16 +342,18 @@ window.PART=(function(){
     return p.catch(function(){return false}).then(function(ok){if(ok)have[f]=1;return ok})}
   function pause(k){return new Promise(function(res){var done=false,go=function(){if(done)return;done=true;removeEventListener('online',go);res()};
     if(navigator.onLine===false){addEventListener('online',go);setTimeout(go,30000)}else setTimeout(go,Math.min(8000,400*Math.pow(2,k-1)))})}
-  function net(n,prog){var m=rec(n),f=m[0],size=m[1],src=m[2]||BASE+f,chunks=[],got=0,fails=0,cut=false;
+  function net(n,prog){var m=rec(n),f=m[0],size=m[1],src=m[2]||BASE+f,chunks=[],got=0,fails=0,cut=false,dry=0;
     function back(){if(cut){cut=false;stalls--;if(!stalls&&API.onstall)API.onstall(false)}}
-    function attempt(){var o=got>0?{headers:{Range:'bytes='+got+'-'}}:{};
+    /* going on from byte N is asked of the site itself, never of the browser's cache (the cache holds a file packed, and cannot cut a packed file at a byte of the
+       unpacked one: it refuses). And if going on is refused twice running, the file is fetched afresh */
+    function attempt(){var o=got>0?{headers:{Range:'bytes='+got+'-'},cache:'no-store'}:{},at=got;
       return fetch(src,o).then(function(r){
-        if(!(r.status===206&&got>0)){if(!r.ok||r.status===206){var x=new Error('HTTP '+r.status+' '+f);x.fatal=r.status>=400&&r.status<500;throw x}chunks=[];got=0;if(!m[1])size=+r.headers.get('Content-Length')||0}
+        if(!(r.status===206&&got>0)){if(!r.ok||r.status===206){var x=new Error('HTTP '+r.status+' '+f);x.fatal=r.status>=400&&r.status<500;throw x}chunks=[];got=0;if(!m[1])size=r.headers.get('Content-Encoding')?0:+r.headers.get('Content-Length')||0}/* a packed file's length says nothing of its unpacked size */
         if(!r.body||!r.body.getReader)return r.arrayBuffer().then(function(a){chunks.push(a);got+=a.byteLength;if(prog)prog(got,size)});
         var rd=r.body.getReader();
-        return (function pump(){return rd.read().then(function(x){if(x.done)return;back();chunks.push(x.value);got+=x.value.byteLength;fails=0;if(prog)prog(size?Math.min(got,size):got,size);return pump()})})()})
+        return (function pump(){return rd.read().then(function(x){if(x.done)return;back();chunks.push(x.value);got+=x.value.byteLength;fails=0;dry=0;if(prog)prog(size?Math.min(got,size):got,size);return pump()})})()})
       .then(function(){if(m[1]&&got!==size){chunks=[];got=0;throw new Error('حجم الملف غير مطابق: '+n)}back();ST.net++;ST.netBytes+=got;return new Blob(chunks,{type:typeOf(f)})})
-      .catch(function(e){if(e.fatal||++fails>8){back();throw e}if(!cut){cut=true;if(!stalls++&&API.onstall)API.onstall(true)}return pause(fails).then(attempt)})}
+      .catch(function(e){if(e.fatal||++fails>8){back();throw e}if(at>0&&got===at&&++dry>=2){chunks=[];got=0;dry=0}if(!cut){cut=true;if(!stalls++&&API.onstall)API.onstall(true)}return pause(fails).then(attempt)})}
     return attempt()}
   /* one part as a Blob: from where it is kept, else fetched (and then kept). Callers asking for the same part meanwhile share the one fetch */
   function blob(n,prog){var e=pend[n];if(e){if(prog)e.progs.push(prog);return e.p}
