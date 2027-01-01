@@ -199,7 +199,7 @@ body.netui #verBox{bottom:3px}
 
 /* «أسئلتي»: a row for every question — its number, the question, its answer, and a button that takes it away. The fields grow with what is written in them (.gr: an unseen copy of the text
    beside the field gives the row its height). The list scrolls inside the card, so the buttons under it are always in sight */
-#editor{background:rgba(6,14,28,.8)}
+#editor{background:rgba(6,14,28,.96)}
 #editor .card{align-self:start;background:rgba(12,20,36,.97);width:min(940px,100%);max-height:calc(100vh - 26px);max-height:calc(100dvh - 26px);margin:0 auto;display:flex;flex-direction:column;padding:12px 16px;box-sizing:border-box}
 #editor h1{font-size:26px;margin:0 0 4px;flex:none}#mqN{font-size:15px;font-weight:700;opacity:.8;margin-inline-start:10px}
 .mqH,.mq{display:grid;grid-template-columns:30px minmax(0,1fr) minmax(0,.5fr) 42px;gap:8px;align-items:start;text-align:right}
@@ -414,7 +414,7 @@ body.ctled #pad{opacity:1!important;pointer-events:none}body.ctled.netui #tCar{d
   if(P&&!P.roundRect)P.roundRect=function(x,y,w,h,r){r=Math.max(0,Math.min(typeof r==='number'?r:(r&&r[0])||0,Math.abs(w)/2,Math.abs(h)/2));this.moveTo(x+r,y);this.arcTo(x+w,y,x+w,y+h,r);this.arcTo(x+w,y+h,x,y+h,r);this.arcTo(x,y+h,x,y,r);this.arcTo(x,y,x+w,y,r);this.closePath()};
   function at(n){n=Math.trunc(n)||0;if(n<0)n+=this.length;return n<0||n>=this.length?undefined:this[n]}
   [Array,String,window.Int8Array,window.Uint8Array,window.Uint8ClampedArray,window.Int16Array,window.Uint16Array,window.Int32Array,window.Uint32Array,window.Float32Array,window.Float64Array].forEach(function(C){if(C&&!C.prototype.at)Object.defineProperty(C.prototype,'at',{value:at,writable:true,configurable:true})})})();
-window.__ver='125';
+window.__ver='126';
 /* سجل الأخطاء (البند 20) والقياس (البند 23). ما يقع من خطأ في اللعبة يُبلَّغ به مرة واحدة من هذا الجهاز في كل نسخة: الرسالة ومكانها، نوع الجهاز، رقم النسخة،
    حال اللعبة — بلا اسم ولا حساب. يُرسل إلى المنصة حين تكون اللعبة في إطارها (هي التي تكتبه في قاعدتها)، وتردّ repok فلا يُعاد؛ وما لم يصل يبقى في الجهاز
    (آخر عشرة) ويُعاد عند أول رسالة من المنصة. خارج المنصة لا يُرسل شيء. ولا شيء يُرسل ما دامت اللعبة سليمة، إلا قياساً واحداً من الجهاز مع كل نسخة جديدة:
